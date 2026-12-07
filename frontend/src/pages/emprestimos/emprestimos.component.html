@@ -1,0 +1,515 @@
+
+<div class="page-header">
+
+  <div>
+    <h1>Empréstimos</h1>
+    <p>Controle de empréstimos e devoluções da biblioteca</p>
+  </div>
+
+  <button
+    mat-flat-button
+    [disabled]="loading || saving"
+    (click)="toggleForm()">
+
+    <mat-icon>add</mat-icon>
+    Novo empréstimo
+
+  </button>
+
+</div>
+
+<!-- INDICADORES -->
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+
+    <div class="stat-icon blue">
+      <mat-icon>swap_horiz</mat-icon>
+    </div>
+
+    <div>
+      <span>Total de empréstimos</span>
+      <h2>{{ totalEmprestimos }}</h2>
+    </div>
+
+  </div>
+
+  <div class="stat-card">
+
+    <div class="stat-icon orange">
+      <mat-icon>schedule</mat-icon>
+    </div>
+
+    <div>
+      <span>Empréstimos ativos</span>
+      <h2>{{ totalAtivos }}</h2>
+    </div>
+
+  </div>
+
+  <div class="stat-card">
+
+    <div class="stat-icon green">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+
+    <div>
+      <span>Livros devolvidos</span>
+      <h2>{{ totalDevolvidos }}</h2>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FORMULÁRIO -->
+
+@if (showForm) {
+
+  <section class="content-card form-card">
+
+    <h2>Realizar novo empréstimo</h2>
+
+    @if (livros.length === 0) {
+
+      <div class="warning-message">
+        <mat-icon>warning_amber</mat-icon>
+        Nenhum livro disponível para empréstimo.
+      </div>
+
+    }
+
+    @if (usuarios.length === 0) {
+
+      <div class="warning-message">
+        <mat-icon>warning_amber</mat-icon>
+        Nenhum usuário cadastrado.
+      </div>
+
+    }
+
+    <form [formGroup]="form" (ngSubmit)="create()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Selecione o livro</mat-label>
+
+          <mat-select formControlName="livro_id">
+
+            @for (livro of livros; track livro.id) {
+
+              <mat-option [value]="livro.id">
+
+                {{ livro.titulo }} —
+                {{ livro.qtd_disponivel }} disponível(is)
+
+              </mat-option>
+
+            }
+
+          </mat-select>
+
+          <mat-error>Selecione um livro.</mat-error>
+
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Selecione o usuário</mat-label>
+
+          <mat-select formControlName="usuario_id">
+
+            @for (usuario of usuarios; track usuario.id) {
+
+              <mat-option [value]="usuario.id">
+
+                {{ usuario.nome }} — {{ usuario.id_numero }}
+
+              </mat-option>
+
+            }
+
+          </mat-select>
+
+          <mat-error>Selecione um usuário.</mat-error>
+
+        </mat-form-field>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="saving"
+          (click)="cancelForm()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="form.invalid || saving || loading">
+
+          <mat-icon>save</mat-icon>
+
+          {{ saving ? 'Salvando...' : 'Confirmar empréstimo' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+}
+
+<!-- TABELA -->
+
+<section class="content-card">
+
+  <div class="table-header">
+
+    <div>
+
+      <h2>Histórico de empréstimos</h2>
+
+      <span>
+        {{ dataSource.filteredData.length }} registro(s)
+      </span>
+
+    </div>
+
+    <div class="table-actions">
+
+      <button mat-stroked-button (click)="clearFilters()">
+
+        <mat-icon>filter_alt_off</mat-icon>
+        Limpar filtros
+
+      </button>
+
+      <button
+        mat-icon-button
+        aria-label="Atualizar empréstimos"
+        [disabled]="loading"
+        (click)="loadData()">
+
+        <mat-icon>refresh</mat-icon>
+
+      </button>
+
+    </div>
+
+  </div>
+
+  @if (loading) {
+
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+
+  }
+
+  <div class="table-container">
+
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <!-- COLUNAS -->
+
+      <ng-container matColumnDef="id">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          ID
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+          {{ emprestimo.id }}
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="livro">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Livro
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          <div class="cell-details">
+
+            <strong>{{ emprestimo.livro.titulo }}</strong>
+
+            <span>{{ emprestimo.livro.autor }}</span>
+
+          </div>
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="usuario">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Usuário
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          <div class="cell-details">
+
+            <strong>{{ emprestimo.usuario.nome }}</strong>
+
+            <span>{{ emprestimo.usuario.id_numero }}</span>
+
+          </div>
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="data_emprestimo">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Empréstimo
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          {{ emprestimo.data_emprestimo | date:'dd/MM/yyyy HH:mm' }}
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="data_devolucao">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Devolução
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          @if (emprestimo.data_devolucao) {
+
+            {{ emprestimo.data_devolucao | date:'dd/MM/yyyy HH:mm' }}
+
+          } @else {
+
+            <span class="muted">Pendente</span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Status
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          @if (emprestimo.data_devolucao) {
+
+            <span class="status-badge status-success">
+              Devolvido
+            </span>
+
+          } @else {
+
+            <span class="status-badge status-warning">
+              Ativo
+            </span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+
+        <th mat-header-cell *matHeaderCellDef>
+          Ações
+        </th>
+
+        <td mat-cell *matCellDef="let emprestimo">
+
+          @if (!emprestimo.data_devolucao) {
+
+            <button
+              mat-stroked-button
+              [disabled]="devolvendoId !== null || loading"
+              (click)="confirmDevolucao(emprestimo)">
+
+              <mat-icon>assignment_return</mat-icon>
+
+              {{ devolvendoId === emprestimo.id
+                ? 'Devolvendo...'
+                : 'Devolver' }}
+
+            </button>
+
+          } @else {
+
+            <span class="muted">Concluído</span>
+
+          }
+
+        </td>
+
+      </ng-container>
+
+      <!-- FILTROS -->
+
+      <ng-container matColumnDef="filter_id">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="ID"
+            aria-label="Filtrar ID"
+            [(ngModel)]="filters.id"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_livro">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="Buscar livro"
+            aria-label="Filtrar livro"
+            [(ngModel)]="filters.livro"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_usuario">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="Nome ou matrícula"
+            aria-label="Filtrar usuário"
+            [(ngModel)]="filters.usuario"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_emprestimo">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="dd/mm/aaaa"
+            aria-label="Filtrar data de empréstimo"
+            [(ngModel)]="filters.data_emprestimo"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_devolucao">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="dd/mm/aaaa"
+            aria-label="Filtrar data de devolução"
+            [(ngModel)]="filters.data_devolucao"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_status">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <select
+            class="column-filter"
+            aria-label="Filtrar status"
+            [(ngModel)]="filters.status"
+            (ngModelChange)="applyFilters()">
+
+            <option value="">Todos</option>
+            <option value="ativo">Ativo</option>
+            <option value="devolvido">Devolvido</option>
+
+          </select>
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_acoes">
+        <th mat-header-cell *matHeaderCellDef></th>
+      </ng-container>
+
+      <!-- LINHAS -->
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="displayedColumns">
+      </tr>
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="filterColumns"
+        class="filter-row">
+      </tr>
+
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns">
+      </tr>
+
+      <tr *matNoDataRow>
+
+        <td
+          class="empty-state"
+          [attr.colspan]="displayedColumns.length">
+
+          {{ loading
+            ? 'Carregando empréstimos...'
+            : 'Nenhum empréstimo encontrado.' }}
+
+        </td>
+
+      </tr>
+
+    </table>
+
+  </div>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    showFirstLastButtons>
+  </mat-paginator>
+
+</section>

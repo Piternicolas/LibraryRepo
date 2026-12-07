@@ -1,0 +1,333 @@
+
+<div class="page-header">
+
+  <div>
+    <h1>Usuários</h1>
+    <p>Gerenciamento de usuários da biblioteca</p>
+  </div>
+
+  <button
+    mat-flat-button
+    [disabled]="saving"
+    (click)="toggleForm()">
+
+    <mat-icon>person_add</mat-icon>
+    Novo usuário
+
+  </button>
+
+</div>
+
+<!-- INDICADOR -->
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+
+    <div class="stat-icon">
+      <mat-icon>group</mat-icon>
+    </div>
+
+    <div>
+      <span>Usuários cadastrados</span>
+      <h2>{{ totalUsuarios }}</h2>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FORMULÁRIO -->
+
+@if (showForm) {
+
+  <section class="content-card form-card">
+
+    <h2>Cadastrar novo usuário</h2>
+
+    <div class="info-message">
+
+      <mat-icon>info_outline</mat-icon>
+
+      <span>
+        A matrícula será gerada automaticamente após o cadastro.
+      </span>
+
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="create()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Nome completo</mat-label>
+
+          <input
+            matInput
+            formControlName="nome"
+            maxlength="255">
+
+          <mat-error>
+            Informe um nome válido.
+          </mat-error>
+
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Contato</mat-label>
+
+          <input
+            matInput
+            formControlName="contato"
+            placeholder="Telefone ou e-mail"
+            maxlength="150">
+
+          <mat-error>
+            Informe um contato válido.
+          </mat-error>
+
+        </mat-form-field>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="saving"
+          (click)="cancelForm()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="form.invalid || saving">
+
+          <mat-icon>save</mat-icon>
+
+          {{ saving ? 'Salvando...' : 'Salvar usuário' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+}
+
+<!-- TABELA -->
+
+<section class="content-card">
+
+  <div class="table-header">
+
+    <div>
+
+      <h2>Usuários cadastrados</h2>
+
+      <span>
+        {{ dataSource.filteredData.length }} registro(s)
+      </span>
+
+    </div>
+
+    <div class="table-actions">
+
+      <button mat-stroked-button (click)="clearFilters()">
+
+        <mat-icon>filter_alt_off</mat-icon>
+        Limpar filtros
+
+      </button>
+
+      <button
+        mat-icon-button
+        aria-label="Atualizar usuários"
+        [disabled]="loading"
+        (click)="loadUsuarios()">
+
+        <mat-icon>refresh</mat-icon>
+
+      </button>
+
+    </div>
+
+  </div>
+
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="table-container">
+
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <!-- COLUNAS -->
+
+      <ng-container matColumnDef="id">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          ID
+        </th>
+
+        <td mat-cell *matCellDef="let usuario">
+          {{ usuario.id }}
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="id_numero">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Matrícula
+        </th>
+
+        <td mat-cell *matCellDef="let usuario">
+
+          <span class="matricula-badge">
+            {{ usuario.id_numero }}
+          </span>
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="nome">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Nome
+        </th>
+
+        <td mat-cell *matCellDef="let usuario">
+
+          <strong>{{ usuario.nome }}</strong>
+
+        </td>
+
+      </ng-container>
+
+      <ng-container matColumnDef="contato">
+
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Contato
+        </th>
+
+        <td mat-cell *matCellDef="let usuario">
+          {{ usuario.contato }}
+        </td>
+
+      </ng-container>
+
+      <!-- FILTROS -->
+
+      <ng-container matColumnDef="filter_id">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="ID"
+            aria-label="Filtrar ID"
+            [(ngModel)]="filters.id"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_matricula">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="Buscar matrícula"
+            aria-label="Filtrar matrícula"
+            [(ngModel)]="filters.id_numero"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_nome">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="Buscar nome"
+            aria-label="Filtrar nome"
+            [(ngModel)]="filters.nome"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <ng-container matColumnDef="filter_contato">
+
+        <th mat-header-cell *matHeaderCellDef>
+
+          <input
+            class="column-filter"
+            placeholder="Buscar contato"
+            aria-label="Filtrar contato"
+            [(ngModel)]="filters.contato"
+            (ngModelChange)="applyFilters()">
+
+        </th>
+
+      </ng-container>
+
+      <!-- LINHAS -->
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="displayedColumns">
+      </tr>
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="filterColumns"
+        class="filter-row">
+      </tr>
+
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns">
+      </tr>
+
+      <tr *matNoDataRow>
+
+        <td
+          class="empty-state"
+          [attr.colspan]="displayedColumns.length">
+
+          {{ loading
+            ? 'Carregando usuários...'
+            : 'Nenhum usuário encontrado.' }}
+
+        </td>
+
+      </tr>
+
+    </table>
+
+  </div>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    showFirstLastButtons>
+  </mat-paginator>
+
+</section>

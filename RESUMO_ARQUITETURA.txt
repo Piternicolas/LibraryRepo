@@ -1,0 +1,39 @@
+TABELA DE LIVROS
+id (pk)
+titulo
+autor
+ano_publicacao
+qtd_total
+qtd_disponivel
+
+TABELA DE USUARIOS
+id (pk)
+nome
+id_numero
+contato
+
+TABELA DE EMPRESTIMOS
+id(pk)
+livro_id(fk)
+usuario_id(fk)
+data_emprestimo
+data_devolucao
+
+
+ENDPOINTS:
+
+API USUARIOS
+- POST - /usuarios
+- GET - /usuarios
+- GET - /usuarios/{id}
+
+API LIVROS
+- GET - /livros
+- GET - /livros/{id}
+- POST
+
+API EMPRESTIMOS
+- GET - /emprestimos
+- GET - /emprestimos/{id}
+- POST - /emprestimos
+- PATCH - /emprestimos/{id}/devolução

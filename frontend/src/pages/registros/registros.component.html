@@ -1,0 +1,580 @@
+
+<div class="page-header">
+
+  <div>
+    <h1>Relatórios</h1>
+    <p>Consultas e informações gerenciais da biblioteca</p>
+  </div>
+
+  <div class="header-actions no-print">
+
+    <button
+      mat-stroked-button
+      [disabled]="loading()"
+      (click)="loadRelatorios()">
+
+      <mat-icon>refresh</mat-icon>
+      Atualizar
+
+    </button>
+
+    <button
+      mat-stroked-button
+      [disabled]="loading() || error()"
+      (click)="printReport()">
+
+      <mat-icon>print</mat-icon>
+      Imprimir página
+
+    </button>
+
+    <button
+      mat-flat-button
+      [disabled]="loading() || error()"
+      (click)="exportCSV()">
+
+      <mat-icon>download</mat-icon>
+      Exportar CSV
+
+    </button>
+
+  </div>
+
+</div>
+
+@if (loading()) {
+
+  <mat-progress-bar mode="indeterminate">
+  </mat-progress-bar>
+
+}
+
+@if (error()) {
+
+  <div class="error-message">
+
+    <mat-icon>error_outline</mat-icon>
+    Não foi possível carregar os relatórios.
+
+  </div>
+
+}
+
+<!-- INDICADORES -->
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+
+    <div class="stat-icon green">
+      <mat-icon>menu_book</mat-icon>
+    </div>
+
+    <div>
+      <span>Títulos disponíveis</span>
+      <h2>{{ livrosDataSource.data.length }}</h2>
+    </div>
+
+  </div>
+
+  <div class="stat-card">
+
+    <div class="stat-icon orange">
+      <mat-icon>swap_horiz</mat-icon>
+    </div>
+
+    <div>
+      <span>Empréstimos ativos</span>
+      <h2>{{ emprestimosDataSource.data.length }}</h2>
+    </div>
+
+  </div>
+
+  <div class="stat-card">
+
+    <div class="stat-icon blue">
+      <mat-icon>group</mat-icon>
+    </div>
+
+    <div>
+      <span>Usuários cadastrados</span>
+      <h2>{{ usuariosDataSource.data.length }}</h2>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- RELATÓRIOS -->
+
+<section class="content-card">
+
+  <mat-tab-group
+    [selectedIndex]="selectedTab()"
+    (selectedIndexChange)="selectedTab.set($event)"
+    [preserveContent]="true">
+
+    <!-- LIVROS DISPONÍVEIS -->
+
+    <mat-tab>
+
+      <ng-template mat-tab-label>
+
+        <mat-icon class="tab-icon">menu_book</mat-icon>
+        Livros disponíveis
+
+      </ng-template>
+
+      <div class="tab-content">
+
+        <div class="report-header">
+
+          <div>
+
+            <h2>Relatório de livros disponíveis</h2>
+
+            <p>
+              {{ livrosDataSource.filteredData.length }}
+              registro(s)
+            </p>
+
+          </div>
+
+          <mat-form-field
+            appearance="outline"
+            class="search-field no-print">
+
+            <mat-label>Pesquisar livros</mat-label>
+
+            <input
+              matInput
+              (input)="applyFilter($event, 'livros')">
+
+            <mat-icon matSuffix>search</mat-icon>
+
+          </mat-form-field>
+
+        </div>
+
+        <div class="table-container">
+
+          <table
+            mat-table
+            [dataSource]="livrosDataSource"
+            matSort
+            #livrosSort="matSort">
+
+            <ng-container matColumnDef="id">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                ID
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+                {{ livro.id }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="titulo">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Título
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+                {{ livro.titulo }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="autor">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Autor
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+                {{ livro.autor }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="ano_publicacao">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Ano
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+                {{ livro.ano_publicacao }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="qtd_total">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Total
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+                {{ livro.qtd_total }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="qtd_disponivel">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Disponíveis
+              </th>
+
+              <td mat-cell *matCellDef="let livro">
+
+                <span class="status-badge status-success">
+                  {{ livro.qtd_disponivel }}
+                </span>
+
+              </td>
+
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="livrosColumns">
+            </tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: livrosColumns">
+            </tr>
+
+            <tr *matNoDataRow>
+
+              <td
+                class="empty-state"
+                [attr.colspan]="livrosColumns.length">
+
+                {{ loading()
+                  ? 'Carregando...'
+                  : 'Nenhum livro encontrado.' }}
+
+              </td>
+
+            </tr>
+
+          </table>
+
+        </div>
+
+        <mat-paginator
+          #livrosPaginator
+          class="no-print"
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          showFirstLastButtons>
+        </mat-paginator>
+
+      </div>
+
+    </mat-tab>
+
+    <!-- LIVROS EMPRESTADOS -->
+
+    <mat-tab>
+
+      <ng-template mat-tab-label>
+
+        <mat-icon class="tab-icon">swap_horiz</mat-icon>
+        Livros emprestados
+
+      </ng-template>
+
+      <div class="tab-content">
+
+        <div class="report-header">
+
+          <div>
+
+            <h2>Relatório de livros emprestados</h2>
+
+            <p>
+              {{ emprestimosDataSource.filteredData.length }}
+              empréstimo(s) ativo(s)
+            </p>
+
+          </div>
+
+          <mat-form-field
+            appearance="outline"
+            class="search-field no-print">
+
+            <mat-label>Pesquisar empréstimos</mat-label>
+
+            <input
+              matInput
+              (input)="applyFilter($event, 'emprestimos')">
+
+            <mat-icon matSuffix>search</mat-icon>
+
+          </mat-form-field>
+
+        </div>
+
+        <div class="table-container">
+
+          <table
+            mat-table
+            [dataSource]="emprestimosDataSource"
+            matSort
+            #emprestimosSort="matSort">
+
+            <ng-container matColumnDef="id">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                ID
+              </th>
+
+              <td mat-cell *matCellDef="let emprestimo">
+                {{ emprestimo.id }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="livro">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Livro
+              </th>
+
+              <td mat-cell *matCellDef="let emprestimo">
+                {{ emprestimo.livro.titulo }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="usuario">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Usuário
+              </th>
+
+              <td mat-cell *matCellDef="let emprestimo">
+                {{ emprestimo.usuario.nome }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="matricula">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Matrícula
+              </th>
+
+              <td mat-cell *matCellDef="let emprestimo">
+                {{ emprestimo.usuario.id_numero }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="data_emprestimo">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Data do empréstimo
+              </th>
+
+              <td mat-cell *matCellDef="let emprestimo">
+
+                {{ emprestimo.data_emprestimo
+                  | date:'dd/MM/yyyy HH:mm' }}
+
+              </td>
+
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="emprestimosColumns">
+            </tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: emprestimosColumns">
+            </tr>
+
+            <tr *matNoDataRow>
+
+              <td
+                class="empty-state"
+                [attr.colspan]="emprestimosColumns.length">
+
+                {{ loading()
+                  ? 'Carregando...'
+                  : 'Nenhum empréstimo encontrado.' }}
+
+              </td>
+
+            </tr>
+
+          </table>
+
+        </div>
+
+        <mat-paginator
+          #emprestimosPaginator
+          class="no-print"
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          showFirstLastButtons>
+        </mat-paginator>
+
+      </div>
+
+    </mat-tab>
+
+    <!-- USUÁRIOS -->
+
+    <mat-tab>
+
+      <ng-template mat-tab-label>
+
+        <mat-icon class="tab-icon">group</mat-icon>
+        Usuários cadastrados
+
+      </ng-template>
+
+      <div class="tab-content">
+
+        <div class="report-header">
+
+          <div>
+
+            <h2>Relatório de usuários cadastrados</h2>
+
+            <p>
+              {{ usuariosDataSource.filteredData.length }}
+              registro(s)
+            </p>
+
+          </div>
+
+          <mat-form-field
+            appearance="outline"
+            class="search-field no-print">
+
+            <mat-label>Pesquisar usuários</mat-label>
+
+            <input
+              matInput
+              (input)="applyFilter($event, 'usuarios')">
+
+            <mat-icon matSuffix>search</mat-icon>
+
+          </mat-form-field>
+
+        </div>
+
+        <div class="table-container">
+
+          <table
+            mat-table
+            [dataSource]="usuariosDataSource"
+            matSort
+            #usuariosSort="matSort">
+
+            <ng-container matColumnDef="id">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                ID
+              </th>
+
+              <td mat-cell *matCellDef="let usuario">
+                {{ usuario.id }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="id_numero">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Matrícula
+              </th>
+
+              <td mat-cell *matCellDef="let usuario">
+
+                <span class="matricula-badge">
+                  {{ usuario.id_numero }}
+                </span>
+
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="nome">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Nome
+              </th>
+
+              <td mat-cell *matCellDef="let usuario">
+                {{ usuario.nome }}
+              </td>
+
+            </ng-container>
+
+            <ng-container matColumnDef="contato">
+
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                Contato
+              </th>
+
+              <td mat-cell *matCellDef="let usuario">
+                {{ usuario.contato }}
+              </td>
+
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="usuariosColumns">
+            </tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: usuariosColumns">
+            </tr>
+
+            <tr *matNoDataRow>
+
+              <td
+                class="empty-state"
+                [attr.colspan]="usuariosColumns.length">
+
+                {{ loading()
+                  ? 'Carregando...'
+                  : 'Nenhum usuário encontrado.' }}
+
+              </td>
+
+            </tr>
+
+          </table>
+
+        </div>
+
+        <mat-paginator
+          #usuariosPaginator
+          class="no-print"
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          showFirstLastButtons>
+        </mat-paginator>
+
+      </div>
+
+    </mat-tab>
+
+  </mat-tab-group>
+
+</section>

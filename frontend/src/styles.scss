@@ -1,0 +1,209 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+// CABEÇALHO DAS PÁGINAS
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: #17263c;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #64748b;
+  }
+}
+
+// CARDS
+
+.content-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000005;
+}
+
+// FORMULÁRIOS
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(200px, 1fr)
+  );
+  gap: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+// TABELAS
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.empty-state {
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
+
+// STATUS
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+
+@media print {
+
+  body {
+    background: #ffffff !important;
+  }
+
+  mat-sidenav,
+  mat-toolbar,
+  mat-paginator,
+  mat-tab-header,
+  mat-progress-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  mat-sidenav-container,
+  mat-sidenav-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .content-card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .table-container {
+    overflow: visible !important;
+  }
+
+  .mat-mdc-tab-body-wrapper,
+  .mat-mdc-tab-body-active,
+  .mat-mdc-tab-body-content {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th,
+  td {
+    font-size: 11px !important;
+  }
+
+  .stat-card {
+    box-shadow: none !important;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 15mm;
+  }
+}
+
+// CORREÇÃO DOS DROPDOWNS DO ANGULAR MATERIAL
+
+.mat-mdc-select-panel {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+.mat-mdc-option {
+  background-color: #ffffff;
+  color: #334155 !important;
+  font-size: 14px !important;
+  min-height: 48px;
+}
+
+.mat-mdc-option:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected {
+  background-color: #dbeafe !important;
+}
+
+.mat-mdc-option.mat-mdc-option-active {
+  background-color: #eff6ff !important;
+}
+
+.cdk-overlay-container {
+  z-index: 1000;
+}

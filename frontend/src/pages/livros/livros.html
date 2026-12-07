@@ -1,0 +1,376 @@
+
+<div class="page-header">
+
+  <div>
+    <h1>Livros</h1>
+    <p>Gerenciamento do acervo da biblioteca</p>
+  </div>
+
+  <button mat-flat-button (click)="toggleForm()">
+    <mat-icon>add</mat-icon>
+    Novo livro
+  </button>
+
+</div>
+
+<!-- INDICADORES -->
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <mat-icon>menu_book</mat-icon>
+    </div>
+    <div>
+      <span>Títulos cadastrados</span>
+      <h2>{{ totalTitulos }}</h2>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple">
+      <mat-icon>library_books</mat-icon>
+    </div>
+    <div>
+      <span>Total de exemplares</span>
+      <h2>{{ totalExemplares }}</h2>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+    <div>
+      <span>Disponíveis</span>
+      <h2>{{ totalDisponiveis }}</h2>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon orange">
+      <mat-icon>swap_horiz</mat-icon>
+    </div>
+    <div>
+      <span>Emprestados</span>
+      <h2>{{ totalEmprestados }}</h2>
+    </div>
+  </div>
+
+</div>
+
+<!-- FORMULÁRIO -->
+
+@if (showForm) {
+
+  <section class="content-card form-card">
+
+    <h2>Cadastrar novo livro</h2>
+
+    <form [formGroup]="form" (ngSubmit)="create()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" maxlength="100">
+          <mat-error>Informe um título válido.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Autor</mat-label>
+          <input matInput formControlName="autor" maxlength="100">
+          <mat-error>Informe um autor válido.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ano de publicação</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            step="1"
+            formControlName="ano_publicacao">
+          <mat-error>Informe um ano válido.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Quantidade</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            step="1"
+            formControlName="qtd_total">
+          <mat-error>Informe uma quantidade válida.</mat-error>
+        </mat-form-field>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="saving"
+          (click)="cancelForm()">
+          Cancelar
+        </button>
+
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="form.invalid || saving">
+
+          <mat-icon>save</mat-icon>
+          {{ saving ? 'Salvando...' : 'Salvar livro' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+}
+
+<!-- TABELA -->
+
+<section class="content-card">
+
+  <div class="table-header">
+
+    <div>
+      <h2>Livros cadastrados</h2>
+      <span>
+        {{ dataSource.filteredData.length }} registro(s)
+      </span>
+    </div>
+
+    <div class="table-actions">
+
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Limpar filtros
+      </button>
+
+      <button
+        mat-icon-button
+        aria-label="Atualizar livros"
+        [disabled]="loading"
+        (click)="loadLivros()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+
+    </div>
+
+  </div>
+
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="table-container">
+
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <!-- COLUNAS -->
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          ID
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          {{ livro.id }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="titulo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Título
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          <strong>{{ livro.titulo }}</strong>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="autor">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Autor
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          {{ livro.autor }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ano_publicacao">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Ano
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          {{ livro.ano_publicacao }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="qtd_total">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Total
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          {{ livro.qtd_total }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="qtd_disponivel">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Disponíveis
+        </th>
+        <td mat-cell *matCellDef="let livro">
+          {{ livro.qtd_disponivel }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Status
+        </th>
+
+        <td mat-cell *matCellDef="let livro">
+
+          @if (livro.qtd_disponivel > 0) {
+
+            <span class="status-badge status-success">
+              Disponível
+            </span>
+
+          } @else {
+
+            <span class="status-badge status-danger">
+              Indisponível
+            </span>
+
+          }
+
+        </td>
+      </ng-container>
+
+      <!-- FILTROS -->
+
+      <ng-container matColumnDef="filter_id">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="ID"
+            aria-label="Filtrar ID"
+            [(ngModel)]="filters.id"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_titulo">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="Buscar título"
+            aria-label="Filtrar título"
+            [(ngModel)]="filters.titulo"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_autor">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="Buscar autor"
+            aria-label="Filtrar autor"
+            [(ngModel)]="filters.autor"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_ano">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="Ano"
+            aria-label="Filtrar ano"
+            [(ngModel)]="filters.ano_publicacao"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_total">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="Total"
+            aria-label="Filtrar total"
+            [(ngModel)]="filters.qtd_total"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_disponivel">
+        <th mat-header-cell *matHeaderCellDef>
+          <input
+            class="column-filter"
+            placeholder="Qtd."
+            aria-label="Filtrar quantidade disponível"
+            [(ngModel)]="filters.qtd_disponivel"
+            (ngModelChange)="applyFilters()">
+        </th>
+      </ng-container>
+
+      <ng-container matColumnDef="filter_status">
+        <th mat-header-cell *matHeaderCellDef>
+
+          <select
+            class="column-filter"
+            aria-label="Filtrar status"
+            [(ngModel)]="filters.status"
+            (ngModelChange)="applyFilters()">
+
+            <option value="">Todos</option>
+            <option value="disponível">Disponível</option>
+            <option value="indisponível">Indisponível</option>
+
+          </select>
+
+        </th>
+      </ng-container>
+
+      <!-- DEFINIÇÃO DAS LINHAS -->
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="filterColumns"
+        class="filter-row">
+      </tr>
+
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr *matNoDataRow>
+        <td
+          class="empty-state"
+          [attr.colspan]="displayedColumns.length">
+
+          {{ loading ? 'Carregando livros...' : 'Nenhum livro encontrado.' }}
+
+        </td>
+      </tr>
+
+    </table>
+
+  </div>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    showFirstLastButtons>
+  </mat-paginator>
+
+</section>

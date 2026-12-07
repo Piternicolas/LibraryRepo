@@ -1,0 +1,90 @@
+
+<mat-sidenav-container class="layout">
+
+  <mat-sidenav
+    #sidenav
+    mode="side"
+    [opened]="true"
+    class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>local_library</mat-icon>
+      </div>
+
+      <div>
+        <h2>Biblioteca</h2>
+        <span>Sistema de gestão</span>
+      </div>
+    </div>
+
+    <div class="menu-title">
+      GERENCIAMENTO
+    </div>
+
+    <mat-nav-list class="navigation">
+
+      @for (item of menuItems; track item.route) {
+
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active-link"
+          class="menu-item">
+
+          <mat-icon matListItemIcon>
+            {{ item.icon }}
+          </mat-icon>
+
+          <span matListItemTitle>
+            {{ item.label }}
+          </span>
+
+        </a>
+
+      }
+
+    </mat-nav-list>
+
+    <div class="sidebar-footer">
+      <mat-icon>info_outline</mat-icon>
+      <span>Biblioteca v1.0.0</span>
+    </div>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+
+    <mat-toolbar class="toolbar">
+
+      <button
+        mat-icon-button
+        aria-label="Alternar menu lateral"
+        (click)="sidenav.toggle()">
+
+        <mat-icon>menu</mat-icon>
+
+      </button>
+
+      <span class="toolbar-title">
+        Sistema de Biblioteca
+      </span>
+
+      <span class="spacer"></span>
+
+      <div class="profile">
+        <mat-icon>account_circle</mat-icon>
+        <span>Administrador</span>
+      </div>
+
+    </mat-toolbar>
+
+    <main class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

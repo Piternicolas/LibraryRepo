@@ -1,0 +1,322 @@
+
+<div class="page-header">
+
+  <div>
+    <h1>Dashboard</h1>
+    <p>Visão geral do sistema de biblioteca</p>
+  </div>
+
+  <button
+    mat-stroked-button
+    [disabled]="loading()"
+    (click)="loadDashboard()">
+
+    <mat-icon>refresh</mat-icon>
+    Atualizar
+
+  </button>
+
+</div>
+
+@if (loading()) {
+
+  <mat-progress-bar
+    class="loading-bar"
+    mode="indeterminate">
+  </mat-progress-bar>
+
+}
+
+@if (error()) {
+
+  <div class="error-message">
+
+    <mat-icon>error_outline</mat-icon>
+
+    Não foi possível carregar os dados.
+    Verifique a conexão com o backend.
+
+  </div>
+
+} @else if (!loading()) {
+
+  <!-- INDICADORES -->
+
+  <div class="stats-grid">
+
+    @for (card of cards(); track card.label) {
+
+      <a
+        class="stat-card"
+        [routerLink]="card.route">
+
+        <div
+          class="stat-icon"
+          [class]="card.color">
+
+          <mat-icon>{{ card.icon }}</mat-icon>
+
+        </div>
+
+        <div class="stat-info">
+
+          <span>{{ card.label }}</span>
+          <h2>{{ card.value }}</h2>
+
+        </div>
+
+        <mat-icon class="card-arrow">
+          chevron_right
+        </mat-icon>
+
+      </a>
+
+    }
+
+  </div>
+
+  <!-- RESUMO -->
+
+  <div class="overview-grid">
+
+    <section class="content-card">
+
+      <h2>Disponibilidade do acervo</h2>
+
+      <p class="subtitle">
+        Distribuição dos exemplares cadastrados
+      </p>
+
+      <div class="availability-value">
+
+        <strong>{{ percentualDisponivel() }}%</strong>
+        <span>Disponível</span>
+
+      </div>
+
+      <div class="availability-bar">
+
+        <div
+          class="available"
+          [style.width.%]="percentualDisponivel()">
+        </div>
+
+        <div
+          class="borrowed"
+          [style.width.%]="percentualEmprestado()">
+        </div>
+
+      </div>
+
+      <div class="legend">
+
+        <div>
+          <span class="legend-dot green"></span>
+          Disponíveis: {{ totalDisponiveis() }}
+        </div>
+
+        <div>
+          <span class="legend-dot orange"></span>
+          Emprestados: {{ totalEmprestados() }}
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="content-card">
+
+      <h2>Resumo de empréstimos</h2>
+
+      <p class="subtitle">
+        Histórico de movimentações
+      </p>
+
+      <div class="summary-item">
+
+        <span>Total de empréstimos</span>
+        <strong>{{ totalEmprestimos() }}</strong>
+
+      </div>
+
+      <div class="summary-item">
+
+        <span>Empréstimos ativos</span>
+        <strong class="text-orange">
+          {{ totalAtivos() }}
+        </strong>
+
+      </div>
+
+      <div class="summary-item">
+
+        <span>Empréstimos devolvidos</span>
+        <strong class="text-green">
+          {{ totalDevolvidos() }}
+        </strong>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ACESSO RÁPIDO -->
+
+  <section class="content-card quick-access">
+
+    <h2>Acesso rápido</h2>
+
+    <div class="quick-actions">
+
+      <button mat-stroked-button routerLink="/livros">
+        <mat-icon>menu_book</mat-icon>
+        Gerenciar livros
+      </button>
+
+      <button mat-stroked-button routerLink="/usuarios">
+        <mat-icon>person_add</mat-icon>
+        Gerenciar usuários
+      </button>
+
+      <button mat-stroked-button routerLink="/emprestimos">
+        <mat-icon>swap_horiz</mat-icon>
+        Empréstimos
+      </button>
+
+      <button mat-stroked-button routerLink="/relatorios">
+        <mat-icon>assessment</mat-icon>
+        Relatórios
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- EMPRÉSTIMOS RECENTES -->
+
+  <section class="content-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>Empréstimos recentes</h2>
+
+        <p class="subtitle">
+          Últimas cinco movimentações de empréstimo
+        </p>
+
+      </div>
+
+      <button
+        mat-stroked-button
+        routerLink="/emprestimos">
+
+        Ver todos
+        <mat-icon>arrow_forward</mat-icon>
+
+      </button>
+
+    </div>
+
+    <div class="table-container">
+
+      <table
+        mat-table
+        [dataSource]="emprestimosRecentes()">
+
+        <ng-container matColumnDef="livro">
+
+          <th mat-header-cell *matHeaderCellDef>
+            Livro
+          </th>
+
+          <td mat-cell *matCellDef="let emprestimo">
+            {{ emprestimo.livro.titulo }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="usuario">
+
+          <th mat-header-cell *matHeaderCellDef>
+            Usuário
+          </th>
+
+          <td mat-cell *matCellDef="let emprestimo">
+            {{ emprestimo.usuario.nome }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="data_emprestimo">
+
+          <th mat-header-cell *matHeaderCellDef>
+            Data do empréstimo
+          </th>
+
+          <td mat-cell *matCellDef="let emprestimo">
+
+            {{ emprestimo.data_emprestimo
+              | date:'dd/MM/yyyy HH:mm' }}
+
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+
+          <th mat-header-cell *matHeaderCellDef>
+            Status
+          </th>
+
+          <td mat-cell *matCellDef="let emprestimo">
+
+            @if (emprestimo.data_devolucao) {
+
+              <span class="status-badge status-success">
+                Devolvido
+              </span>
+
+            } @else {
+
+              <span class="status-badge status-warning">
+                Ativo
+              </span>
+
+            }
+
+          </td>
+
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns">
+        </tr>
+
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns">
+        </tr>
+
+        <tr *matNoDataRow>
+
+          <td
+            class="empty-state"
+            [attr.colspan]="displayedColumns.length">
+
+            Nenhum empréstimo registrado.
+
+          </td>
+
+        </tr>
+
+      </table>
+
+    </div>
+
+  </section>
+
+}
